@@ -1,0 +1,145 @@
+---
+# 设备配置，包括 FPGA、以太网接口和特殊类型设备的详细信息
+device:
+  - name: "hkfpga"
+    type: "hkfpga"
+    device_path: "exanic0"
+    description: "hkfpga network interface"
+    port: 0
+    enable_promiscuous: true
+    #当shot_cut_mode=false时，这个配置才会生效
+    buffer_size: 4096
+    shot_cut_mode: true
+    enable: true
+
+  - name: "exanic0"
+    type: "fpga"
+    description: "network interface"
+    port: 0
+    enable_promiscuous: true
+    buffer_size: 4096
+    enable: true
+
+    multipath:
+      - group: 1
+        src: 10.0.0.1
+        sport: 10
+        dst: 10.0.0.2
+        dport: 12
+        description: "test"
+
+      - group: 2
+        src: 10.0.0.1
+        sport: 10
+        dst: 10.0.0.2
+        dport: 12
+        description: "test"
+
+    multicast:
+      - group: 1
+        src: 10.0.0.1
+        sport: 10
+        smac: 00:00:00:00:00:00
+        dst: 224.0.0.1
+        dport: 12
+        dmac: 00:00:00:00:00:00
+        description: "test"
+
+  - name: "eth0"
+    type: "ethernet"
+    listen_addr: "0.0.0.0"
+    netmask: 24
+    listen_port: 10
+    multicast_addr: "224.0.0.1"
+    interface_addr: "10.0.0.1"
+    msg_size: 1024
+    description: "network interface"
+    buffer_size: 4096
+    enable: false
+
+  - name: "solarflare0"
+    type: "ef"
+    interface: abc
+    ethertype: vlan
+    enable: true
+    buffer_size: 2048
+    buffer_count: 16384
+    poll_batch_size: 16
+    refill_batch_size: 16
+    timestamp: true
+    filter_spec: "tcp"
+    description: "network interface"
+
+  - name: "shengli_fpga"
+    type: "shengli_fpga"
+    description: "shengli network interface"
+    enable: true
+    buffer_size: 4096
+    config_file: "cfg_cmd.cfg"
+    symbol_fut_file: "symbols_fut.csv"
+    symbol_opt_file: "symbols_opt.csv"
+
+# 流配置，指定每个流所属设备及描述
+streams:
+  - name: "stream1"
+    device: "exanic0"
+    description: "stream1"
+
+  - name: "stream2"
+    device: "eth0"
+    description: "stream2"
+
+  - name: "stream3"
+    device: "solarflare0"
+    description: "stream3"
+
+# 高可用策略配置
+high_availability:
+  - name: "ha1"
+    strategy: "active-standby"
+    primary: "fpga"
+    secondary: "solarflare0"
+    laggy: 200
+    pressure: 100
+    description: "active-standby"
+
+  - name: "ha2"
+    strategy: "active-active"
+    primary: "fpga"
+    secondary: "solarflare0"
+    description: "active-active"
+
+# 系统配置，包括 CPU、内存对齐及日志配置
+system:
+  cpu_id: 1
+  numa_node: 0
+  affinity: true
+  alignment: 4096
+  buffer_size: 4096
+  debug: false
+  ha_strategy: "ha1"
+  batch_mode: false
+  batch_size: 32
+  log:
+    level: 0
+    file: "./market.log"
+    size: 10485760
+    count: 3
+    interval: 60
+    sync: true
+    console: true
+    format: "[%Y-%m-%d %T.%e][%t][%l][%n] %v"
+
+# 合约配置
+symbols:
+  - IF
+  - IC
+  - IH
+  - IM
+  - TS
+  - TF
+  - T[0,9]
+  - TL
+  - IO
+  - MO
+  - HO
