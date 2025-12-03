@@ -1,8 +1,3 @@
-/*
- * Author: zw
- * Date: 2025-01-05
- * Description:
- */
 
 #ifdef __cplusplus
 extern "C" {
